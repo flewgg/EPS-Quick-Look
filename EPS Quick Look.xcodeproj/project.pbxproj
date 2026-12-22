@@ -416,6 +416,7 @@
 			);
 			inputPaths = (
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/parser",
+				"$(SRCROOT)/Scripts/sign-parser.sh",
 			);
 			name = "Sign Ghostscript Parser";
 			outputFileListPaths = (
@@ -427,7 +428,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -eu\n\nparser_path=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/parser\"\nstamp_path=\"${DERIVED_FILE_DIR}/SignGhostscriptParser.stamp\"\n\nif [ ! -f \"$parser_path\" ]; then\n    echo \"warning: Ghostscript parser not found at $parser_path\"\n    exit 0\nfi\n\nif [ \"${CODE_SIGNING_ALLOWED:-NO}\" != \"YES\" ]; then\n    exit 0\nfi\n\nsign_identity=\"${EXPANDED_CODE_SIGN_IDENTITY:-}\"\nif [ -z \"$sign_identity\" ]; then\n    sign_identity=\"-\"\nfi\n\n/usr/bin/codesign --force --sign \"$sign_identity\" --options runtime \"$parser_path\"\n: > \"$stamp_path\"\n";
+			shellScript = "/bin/sh \"$SCRIPT_INPUT_FILE_1\"\n";
 		};
 		734D01112F90000000A0D6EC /* Sign Ghostscript Parser */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -438,6 +439,7 @@
 			);
 			inputPaths = (
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/parser",
+				"$(SRCROOT)/Scripts/sign-parser.sh",
 			);
 			name = "Sign Ghostscript Parser";
 			outputFileListPaths = (
@@ -449,7 +451,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -eu\n\nparser_path=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/parser\"\nstamp_path=\"${DERIVED_FILE_DIR}/SignGhostscriptParser.stamp\"\n\nif [ ! -f \"$parser_path\" ]; then\n    echo \"warning: Ghostscript parser not found at $parser_path\"\n    exit 0\nfi\n\nif [ \"${CODE_SIGNING_ALLOWED:-NO}\" != \"YES\" ]; then\n    exit 0\nfi\n\nsign_identity=\"${EXPANDED_CODE_SIGN_IDENTITY:-}\"\nif [ -z \"$sign_identity\" ]; then\n    sign_identity=\"-\"\nfi\n\n/usr/bin/codesign --force --sign \"$sign_identity\" --options runtime \"$parser_path\"\n: > \"$stamp_path\"\n";
+			shellScript = "/bin/sh \"$SCRIPT_INPUT_FILE_1\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
