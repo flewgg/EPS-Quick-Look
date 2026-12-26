@@ -127,18 +127,14 @@ final class EPSBoundingBoxParserTests: XCTestCase {
     }
 
     func testFileParserFindsTrailerBoundingBoxWhenHeaderUsesAtend() throws {
-        let fileURL = temporaryFileURL()
-        try data("""
+        let boundingBox = try parseFile(data("""
         %!PS-Adobe-3.0 EPSF-3.0
         %%BoundingBox: (atend)
         %%EndComments
         /Helvetica findfont 12 scalefont setfont
         %%Trailer
         %%BoundingBox: 10 20 210 420
-        """).write(to: fileURL)
-        defer { try? FileManager.default.removeItem(at: fileURL) }
-
-        let boundingBox = try EPSBoundingBoxParser.boundingBox(for: fileURL)
+        """))
 
         XCTAssertEqual(boundingBox?.rect, CGRect(x: 10, y: 20, width: 200, height: 400))
     }
@@ -298,20 +294,6 @@ final class EPSBoundingBoxParserTests: XCTestCase {
         try contents.write(to: fileURL)
         defer { try? FileManager.default.removeItem(at: fileURL) }
         return try EPSBoundingBoxParser.boundingBox(for: fileURL)
-    }
-
-    private func dosEPS(postScript: Data, preview: Data, previewFirst: Bool) -> Data {
-        let headerLength = 30
-        let postScriptOffset = previewFirst ? headerLength + preview.count : headerLength
-        let previewOffset = previewFirst ? headerLength : headerLength + postScript.count
-        var document = Data([0xC5, 0xD0, 0xD3, 0xC6])
-        for field in [postScriptOffset, postScript.count, 0, 0, previewOffset, preview.count] {
-            withUnsafeBytes(of: UInt32(field).littleEndian) { document.append(contentsOf: $0) }
-        }
-        document.append(contentsOf: [0xFF, 0xFF])
-        document.append(previewFirst ? preview : postScript)
-        document.append(previewFirst ? postScript : preview)
-        return document
     }
 
     private func data(_ string: String) -> Data {
