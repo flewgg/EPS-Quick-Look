@@ -415,8 +415,17 @@ final class GhostscriptDocumentRendererTests: XCTestCase {
         context.translateBy(x: -box.minX, y: -box.minY)
         context.drawPDFPage(page)
 
-        let pixels = try XCTUnwrap(context.data).bindMemory(to: UInt8.self, capacity: width * height * 4)
-        let inkedPixels = (0..<(width * height)).reduce(0) { $0 + (pixels[$1 * 4] < 128 ? 1 : 0) }
+        let byteCount = width * height * 4
+        let pixels = try XCTUnwrap(context.data).bindMemory(to: UInt8.self, capacity: byteCount)
+        // Scan the red channel directly to avoid a closure call per pixel in Debug.
+        var inkedPixels = 0
+        var offset = 0
+        while offset < byteCount {
+            if pixels[offset] < 128 {
+                inkedPixels += 1
+            }
+            offset += 4
+        }
         return Double(inkedPixels) / Double(width * height)
     }
 
@@ -439,21 +448,6 @@ final class GhostscriptDocumentRendererTests: XCTestCase {
         }
         lines.append("%%EOF")
         return Data((lines.joined(separator: lineEnding) + lineEnding).utf8)
-    }
-
-    private func dosEPS(postScript: Data, preview: Data, previewFirst: Bool) -> Data {
-        let headerLength = 30
-        let postScriptOffset = previewFirst ? headerLength + preview.count : headerLength
-        let previewOffset = previewFirst ? headerLength : headerLength + postScript.count
-
-        var document = Data([0xC5, 0xD0, 0xD3, 0xC6])
-        for field in [postScriptOffset, postScript.count, 0, 0, previewOffset, preview.count] {
-            withUnsafeBytes(of: UInt32(field).littleEndian) { document.append(contentsOf: $0) }
-        }
-        document.append(contentsOf: [0xFF, 0xFF])
-        document.append(previewFirst ? preview : postScript)
-        document.append(previewFirst ? postScript : preview)
-        return document
     }
 
     private func previewBytes(count: Int) -> Data {
