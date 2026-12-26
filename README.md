@@ -17,6 +17,17 @@ Or [download the latest release from GitHub](https://github.com/flewgg/EPS-Quick
 
 - macOS 15.6 (Sequoia) or later
 
+## Development
+
+Run the parser, renderer and settings tests without building the app or its extensions.
+
+```sh
+xcodebuild test -project 'EPS Quick Look.xcodeproj' -scheme 'EPS Quick Look Tests' \
+  -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
+```
+
+Use the regular `EPS Quick Look` scheme to check the app and extension bundles.
+
 ## Join Discord
 
 Want to report a bug, suggest a feature, or follow development? Join our Discord server.
